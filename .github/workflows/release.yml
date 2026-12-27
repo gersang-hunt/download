@@ -1,0 +1,30 @@
+name: Windows release 0.108
+on:
+  push:
+    branches: ["codex/stage-v0108"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.107"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          edb4828984083127f369138f3b95e94f11e81e5c14b6f065af10dd6f5c48092f  Gersang_Hunt.exe
+          cbadebab0cad542e84859db1062528bbaf4af734a7505dc7c2962d68d7b894b1  Gersang_Hunt_Setup.exe
+          7c427ac0873689639b77c7321efe9a9a6a08ddc49784b0478a66b8dc951e92ae  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.108 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.108" --notes "테스트 중인 프레임 버튼과 실험실 진입 경로를 제거했습니다. 기존 사용자는 수첩에서 업데이트할 수 있습니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
