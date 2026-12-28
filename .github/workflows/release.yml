@@ -1,7 +1,7 @@
-name: Windows release 0.109
+name: Windows release 0.110
 on:
   push:
-    branches: ["codex/stage-v0109"]
+    branches: ["codex/stage-v0110"]
 permissions:
   contents: write
 jobs:
@@ -17,14 +17,14 @@ jobs:
           set -euo pipefail
           repo=gersang-hunt/download
           test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
-          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.108"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.109"
           for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
             curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
           done
           cat > SHA256SUMS.txt <<'END'
-          3fadeb8ac82121c72761ed3d29c3990b0cb5195c23d2c7e4fa405a41fed89c0e  Gersang_Hunt.exe
-          08885ccbdf237e61e393a6048fe32cb04d3597c7e23bbc780e2cc70fae8a1f08  Gersang_Hunt_Setup.exe
-          548bde2156a7391fe6ceed8a98ec83daa7f82d1a3e28642ddb7ccbe0e05fc18b  hunt-update.txt
+          c296fb292285dfac0ab5434aff141a612847f9434ae35f87931fa2f883e10a94  Gersang_Hunt.exe
+          208bc42d015100130612d8332c06764039a6ddc4e37452517f96ca764751dfcd  Gersang_Hunt_Setup.exe
+          adfd07bb74856db60b7603928a52d35662cd51726ef936dab3d43efd7d9fe3ac  hunt-update.txt
           END
           sha256sum -c SHA256SUMS.txt
-          gh release create v0.109 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.109" --notes "위젯에서 [숫자만]을 선택하면 게임 포만감 막대 위에 현재 수치만 표시됩니다. 기존 눈금과 단색 막대도 유지됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
+          gh release create v0.110 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.110" --notes "위젯에서 260레벨 포만감 스킨을 적용하거나 복원할 수 있습니다. 거상을 종료한 뒤 적용하세요. 숫자만 모드에서 2,000 이상은 파랑, 631~1,999는 노랑, 630 이하는 빨강으로 표시됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
