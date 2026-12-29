@@ -1,0 +1,30 @@
+name: Windows release 0.111
+on:
+  push:
+    branches: ["codex/stage-v0111"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.110"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          ce757e42fba192881090c091855335cce3d71d20520ef489a05be5d8506d6f26  Gersang_Hunt.exe
+          79dee814296a09698e051ec955948fc38901306723a1aa043790984b8e9e0efb  Gersang_Hunt_Setup.exe
+          67cd8ed233af2699bf43c69ea679b6e4f8b7bd0b55672abbda98c446c85b3248  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.111 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.111" --notes "상재가와 저장된 육의전가 중 높은 가격을 자동 적용합니다. 직접 정한 단가는 유지됩니다. 상재*는 육의전 시세 미확인, 이전 시세는 과거 조회 가격입니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
