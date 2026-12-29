@@ -1,0 +1,30 @@
+name: Windows release 0.115
+on:
+  push:
+    branches: ["codex/stage-v0115"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.114"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          fb0c3fd118b06a21d0a2cb162bd38567dc1a5890b371a0a5830aec498bd57d28  Gersang_Hunt.exe
+          346418304b7d03313090a50a97eb9359af00c3be160bab60ed98febf084e66c2  Gersang_Hunt_Setup.exe
+          9a8d6fb922f5019854b8c0cff31770b8dda3bf3d77e349eb3c4a01ce707370de  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.115 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.115" --notes "측정 종료 때 같은 품목은 1시간 동안 조회 결과를 재사용합니다. 403 응답 시 자동 조회를 6시간 중단합니다. 두 설정은 수첩을 다시 켜도 유지됩니다. 기본 상재와 직접 지정 단가는 그대로입니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
