@@ -1,0 +1,30 @@
+name: Windows release 0.112
+on:
+  push:
+    branches: ["codex/stage-v0112"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.111"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          09cc4ed554d274aea237f2ea7c8c8719166e823a395b62c1a11f77258bd3c6b4  Gersang_Hunt.exe
+          cca86b5ba3eff1708b777634a69a2cc46a074313ff6f486e1cb88ea2ff6a71c1  Gersang_Hunt_Setup.exe
+          125b79346e8649dcf4f15696f329a973275c69251fd5263db4ac1ab2da76cf7e  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.112 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.112" --notes "기본 상재 품목을 복구했습니다. 사신의 조각(風·土), 곡식 주머니, 서방칠사의 청동판 등은 상재가를 적용하며 직접 정한 단가는 유지합니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
