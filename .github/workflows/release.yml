@@ -1,0 +1,30 @@
+name: Windows release 0.116
+on:
+  push:
+    branches: ["codex/stage-v0116"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.115"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          6eda3b830065b26eb99cc04d4a6e029c7bc6b2d33ca858a5b3692c01058049b5  Gersang_Hunt.exe
+          fb11c68898f3c5e989e35d1de2d58125b37cb95f94e22248d858dd4104bf2381  Gersang_Hunt_Setup.exe
+          cfe0973e15d1e3e0080d1eaa5b154b410aaa6342957925cec5aa395aea0cd63a  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.116 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.116" --notes "웹보드와 수첩의 통합 시세 연결을 추가했습니다. 시세 갱신 ▾에서 연결하고 기존 수첩 확장은 새로고침하세요. 몬스터 그림을 내장하고 측정과 관계없이 전투 중 마우스 가두기를 사용할 수 있도록 개선했습니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
