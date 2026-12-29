@@ -1,0 +1,30 @@
+name: Windows release 0.117
+on:
+  push:
+    branches: ["codex/stage-v0117"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.116"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          665e93f8cea324a4c7b3c570b5bd764847ae5350a768bfdfb2ae33465ebf25b4  Gersang_Hunt.exe
+          6128891eb0577c58d75b0c04f85c832cc707321dfb8ef02388d31caedc85ddd6  Gersang_Hunt_Setup.exe
+          54c4711181df778c74b7ff510d88b37c028626c83789e3054701c9f1c957f6e0  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.117 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.117" --notes "전투가 끝나면 처음 얻은 육의전 연동 품목을 순서대로 조회하고 6시간 재사용합니다. 시세 갱신 ▾에서 크롬 통합 시세 연결을 선택하고 기존 확장은 새로고침하세요. 상재와 직접 지정 단가는 유지합니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
