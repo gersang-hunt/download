@@ -1,0 +1,30 @@
+name: Windows release 0.120
+on:
+  push:
+    branches: ["codex/stage-v0120"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.119"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          373134f46eb20c61bec385409e044a197f33e4cd69671cad37128cd6b3209a08  Gersang_Hunt.exe
+          6d4d9e044acf3a14d5157b24f8a6f3809e6d343b47c43082167d2c4fbb4de68f  Gersang_Hunt_Setup.exe
+          4099daac9abd34edf472c39912cff46deb5ef85dc43a5a93cc1843723f99a497  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.120 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.120" --notes "사냥 중 시세를 조회할 때 크롬 창이 뜨지 않습니다. 시세 갱신 메뉴에서 통합 시세 연결을 다시 선택하고 확장 2.2.0을 새로고침하세요. 크롬은 최소화해 두셔도 됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
