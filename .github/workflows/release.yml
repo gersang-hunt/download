@@ -1,0 +1,30 @@
+name: Windows release 0.114
+on:
+  push:
+    branches: ["codex/stage-v0114"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.113"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          886c939b51816bd776480435017c05f00efb4e56a2aceee315ea130dbbb61c6f  Gersang_Hunt.exe
+          9f6ceed2ab3feaea417386bac6b034315206a6a6b54892f7e4b512c6bd7d58bd  Gersang_Hunt_Setup.exe
+          007ee71b65603daad17507fe98476a50b73ad208965b09d342df247e10618bf1  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.114 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.114" --notes "크롬 확장을 등록해도 연결 확인에 실패하던 문제를 수정했습니다. 연결이 꺼져 있다면 시세 갱신 ▾에서 크롬 종료 시세 연결을 선택하세요. 기존 등록자는 폴더를 다시 추가하지 않고 확인만 누르면 됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt

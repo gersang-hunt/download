@@ -1,0 +1,6 @@
+DxbpNP+coYPSRt7d7L1FWVcSP5jfaODt3Vxm9u0KNZ2yVnynD7ZX3OrO2eES7fFqc9sEj4CyhvXZKN/E0gCURu3aQmrV++JII/oWS5IA2IgtC4dIGEuvxrMwJCe6k7A6fg8PbroCT4uKDoHWyZfbwBF5rssECfSmMLxqWqGt/VHuJSGPgch0DG2Z1K25Kvu+qxxGQ66+tuNNC9BDvl8uRBgiIsHA4Gt7orIdsryvAfqdUg8EO6JrlN1CGEY6TxZrtRUo7GWEqP8d97VIg5iT5Yy5jV3NSEFnfKsa2+BDtNc0C4W8rb8DYI/8GpXAPZXA6AaKZUqaQRDArjyaQd3NGdIZbvIpzWsCEkp35WJjRbtuwW/wNavdv+QZjcn7Tz730sIhJtKc/JwHuZrwKqxn+bHoUWJ6xmAG5/npyrqiRAkKN7XBeC5QHAfigexYns/zvHyTaaQgYpBKw7MXlC6UD8V+QgQxJMgHpNbSuWbOz+BsaHB4o7b1nK9jlfg/+Tw6
+GersangHunt-Windows-x64-stable-v1
+0.114
+27985920
+886C939B51816BD776480435017C05F00EFB4E56A2ACEEE315EA130DBBB61C6F
+크롬 확장을 등록해도 연결 확인에 실패하던 문제를 수정했습니다. 연결이 꺼져 있다면 시세 갱신 ▾에서 크롬 종료 시세 연결을 선택하세요. 기존 등록자는 폴더를 다시 추가하지 않고 확인만 누르면 됩니다.
