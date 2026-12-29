@@ -1,0 +1,30 @@
+name: Windows release 0.113
+on:
+  push:
+    branches: ["codex/stage-v0113"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.112"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          96ef4da67b89905fcbc84e83c41f86ecea1bc09ed2a6acb53e561497b876f829  Gersang_Hunt.exe
+          110c5b053c5c70694ae5f7ded8dea6c5d99909941c7ae367f4e36f27a4035f73  Gersang_Hunt_Setup.exe
+          cef8e4396b43cf83c103c118d0d6c3de722cc84dbea9a8457255b4b73ec69bd0  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.113 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.113" --notes "시세 갱신 옆 메뉴에서 크롬 종료 시세 연결을 선택하세요. 처음 한 번 확장을 등록하면 측정 종료 시 획득 품목의 시세를 조회합니다. 기본 상재와 직접 입력한 단가는 유지됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
