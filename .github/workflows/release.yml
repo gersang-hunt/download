@@ -1,0 +1,30 @@
+name: Windows release 0.126
+on:
+  push:
+    branches: ["codex/stage-v0126"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.125"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          01972d1c3e2c6d64b907939a0a36334143092561077c0cafc5dd7b0dcf2c5ac2  Gersang_Hunt.exe
+          f39ef530ae0fb3919a2a428410ca6985f4407bb569a816b3113e42e1678a6484  Gersang_Hunt_Setup.exe
+          189d319d0724a6b880c3165e3fe0e899a075674b444b712b935dbd8ce03e423a  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.126 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.126" --notes "육의전 지정 유지와 거래불가 품목의 개인 평가 분리를 개선했습니다. 잘못된 시세 응답은 저장하지 않습니다. 수첩의 시세 메뉴에서 크롬 통합 시세 2.3.1을 다시 연결하고 확장을 새로고침해 주세요." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
