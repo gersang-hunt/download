@@ -1,0 +1,30 @@
+name: Windows release 0.128
+on:
+  push:
+    branches: ["codex/stage-v0128"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.127"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          e0fd1148741fb17a8918b6b08df8a130acc77ca3df77ab5e880f46059f0ea758  Gersang_Hunt.exe
+          1a1ec139a84f40d6b63d294cced7a03d73727afebd922df586e648d39236c44f  Gersang_Hunt_Setup.exe
+          88e4715b366cac15f7147959790946b326debfebae3052c01e6b0f05cfc3c1f1  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.128 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.128" --notes "이 PC에서 확인한 마지막 육의전 가격과 조회 시각을 보관합니다. 측정 종료 시 획득 품목 중 조회가 필요한 시세를 다시 확인해 수익과 기록에 반영합니다. 6시간 캐시와 하루 100회 제한은 그대로 유지됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
