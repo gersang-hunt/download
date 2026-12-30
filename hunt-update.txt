@@ -1,0 +1,6 @@
+OTrR+Btdk5Utvwr08hHH/3VcsS04WFqa08J7ryBJlVWDmXq+Y/MSzscuBx7Uw8KxEL6UVw46ZETTDICiux6b/MEionEMjfdQMl9SFdgNuTikfUFxR0XMZTO7uczqnA4a/6ZAsl8GxfqQGDs4prQHa5QGuX1rtaZqrJYjsbV3dz/hBEilOF+XdBW56jeTeNC4Qz+N9wLm88khlOCb3nPxMV8Gl4gQ0nDYVBFede9jK8mll49S+s9bkD4M0krFVAaTal6MD2q9sR1/HONvbTPzwBikjg9Z4YcpYDQWkIsJnbi3PFEEYzR4LjznVFVQgf1boclexp3VMP55wc6FDGafytON1lZvoDS+EZJbijMMeRBvY5UuAzCF2GpUp1Ezdhp2poComDYqjphMPny23aG67WlUEGv8DxnU5vgJvGhLcmY5QgLrmxDT1Y9gI6R4hwHa+eAguTZ8+TkrxZBLEYkonrjts617s1PjMRcB/vbiDdiEdbgogrK+wlRsq0r1O53W
+GersangHunt-Windows-x64-stable-v1
+0.129
+40455168
+619D146C2FFB8A6F5C4129F1ABEFE11447BDBCEFE31FFB9812623E88D76DC21F
+측정 종료 후 시세 확인이 필요할 때 남은 품목 수와 최종 예상 수익을 작은 알림으로 보여 드립니다. 시세 확인 중 수첩을 종료하거나 새 측정을 시작하면 한 번 더 확인합니다.

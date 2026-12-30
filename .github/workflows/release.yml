@@ -1,0 +1,30 @@
+name: Windows release 0.129
+on:
+  push:
+    branches: ["codex/stage-v0129"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.128"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          619d146c2ffb8a6f5c4129f1abefe11447bdbcefe31ffb9812623e88d76dc21f  Gersang_Hunt.exe
+          d29ddaf7194050d2ecd2e74c8a4d1db17c7f7b53baf4fd2bd3641beadeebdcbd  Gersang_Hunt_Setup.exe
+          f7dc0ad5d8bf69f515395e7749bd5944333eae6ff66a241d4a1f682348ae45c3  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.129 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.129" --notes "측정 종료 후 시세 확인이 필요할 때 남은 품목 수와 최종 예상 수익을 작은 알림으로 보여 드립니다. 시세 확인 중 수첩을 종료하거나 새 측정을 시작하면 한 번 더 확인합니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
