@@ -1,0 +1,30 @@
+name: Windows release 0.123
+on:
+  push:
+    branches: ["codex/stage-v0123"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.122"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          fba3af375bf85333d07725e18ac013365907c2a22b27fd318f670ba32b192fd1  Gersang_Hunt.exe
+          d4eb615265dedaaba50ec7546d976c461406a529a38859954790d68dd052839f  Gersang_Hunt_Setup.exe
+          64822b62f9ba11ec394a6ff875b45077e36ed5ff9f6a8cf7f2ae59419e7ea1e5  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.123 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.123" --notes "수첩 시세를 같은 크롬 프로필의 웹보드에 자동 반영합니다. 시세 갱신 메뉴에서 연결을 다시 선택하고 확장 2.3.0을 새로고침한 뒤 웹보드 통합 시세 자동 조회를 켜세요. 수첩 하루 100회 한도는 그대로입니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt

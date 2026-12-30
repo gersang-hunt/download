@@ -1,0 +1,6 @@
+ruj2gEzkqGC+Ac74tIe8FgudFU6VwWjR43VeBZlZmdMUbjBoLxGU4ef2/S+aVTDrKgE4lxO3wOXTbp4Wxbze+tjsEyiPObq1gvX5T1F/GOsYT7PvFHVq2Cel7evZ8oqN2qXhkgRQqGpy4tp47261DDEfl/HdLC7m9+o3XElOcvZ2yI9VXy6H3QMo+fCRW8GxfqsHz/1VbiI6PpMq7ln4/R0PxYOt+dYohgOuBq1c9MKc3opybLGJNXqeloRNoMIlVv+Y/cdnltoEdHpHiQDOqh7d2Duojd5JpJxUC/q8sE9jz/qDKyLpmsXfigz5eWefA8yqkIkLbS1KjZQe27uTFy15HzMGfNHlLq6YqjUKhdDIyj/rkbHvTYhEO2qQHAqyWRlqxeq5y8Q+C+qqhzGGMVk/HlrynG9q/Wqdg53Y+5wGh/CSpI3C48+P4fFcOMEEm9JiPtrhy5SK5BaxqrE530vMwCiYfjAQvPoGqc0h85lCVjkKDhzLEYeLWHOJHfny
+GersangHunt-Windows-x64-stable-v1
+0.123
+40440320
+FBA3AF375BF85333D07725E18AC013365907C2A22B27FD318F670BA32B192FD1
+수첩 시세를 같은 크롬 프로필의 웹보드에 자동 반영합니다. 시세 갱신 메뉴에서 연결을 다시 선택하고 확장 2.3.0을 새로고침한 뒤 웹보드 통합 시세 자동 조회를 켜세요. 수첩 하루 100회 한도는 그대로입니다.
