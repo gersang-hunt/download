@@ -1,0 +1,30 @@
+name: Windows release 0.122
+on:
+  push:
+    branches: ["codex/stage-v0122"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.121"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          2276eab5b7614f421e0fd1c588826586866fd1cce08840880f3603acb897ed96  Gersang_Hunt.exe
+          e47f2020a48c48cd86342d8bcab5e27504e3efc519b2b82409d40f9a69ad52f5  Gersang_Hunt_Setup.exe
+          988269ecea2cfb760b1d9b04add6ae289450c334ee84caed5985d7a844fcd3c2  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.122 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.122" --notes "수첩 자동 시세 조회를 하루 100회로 제한합니다. 옵션 설정과 시세 갱신 메뉴에서 오늘 조회 횟수와 남은 횟수를 확인하세요. 한국 시간 자정에 한도가 초기화되며 6시간 캐시는 유지됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
