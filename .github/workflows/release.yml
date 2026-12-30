@@ -1,0 +1,30 @@
+name: Windows release 0.127
+on:
+  push:
+    branches: ["codex/stage-v0127"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.126"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          af3e33987c1564495ffc776272f5908d50579e2bfbda15ade753053cefadaf94  Gersang_Hunt.exe
+          f163518578d7fc3ffd6113eccc8050e7774e66c6ae6ece38ccbf01992212e749  Gersang_Hunt_Setup.exe
+          55bb00be1857578eccce3608c8a2130ac5e2a94cd0bfb8ffe31b76315447babe  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.127 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.127" --notes "수첩이 연결한 통합 시세 확장도 함께 업데이트합니다. 이번 한 번만 크롬 확장 프로그램 관리에서 통합 시세를 새로고침해 2.4.0을 확인해 주세요. 기존 연결·6시간 캐시·오늘 조회 횟수는 유지됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
