@@ -1,0 +1,30 @@
+name: Windows release 0.125
+on:
+  push:
+    branches: ["codex/stage-v0125"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.124"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          b0f8a369c5671dceed774c2d844204211ccce3e374dd6ed92425a30fd3945c9b  Gersang_Hunt.exe
+          c93bcf5bd996b1fae363a2b940ab189307efe6cc39200225bb30b6e48b0a3f7b  Gersang_Hunt_Setup.exe
+          0f4a746ee2e3b0b37b2a0eb68091583561c7c3c99e704c91c08efc931fa2b16d  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.125 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.125" --notes "상재 고정 해제 후 기본가로 복원하면 획득 품목의 시세를 다시 확인합니다. 조회 대기와 육의전 가격 미확인을 구분합니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
