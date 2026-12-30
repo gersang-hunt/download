@@ -1,0 +1,30 @@
+name: Windows release 0.124
+on:
+  push:
+    branches: ["codex/stage-v0124"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.123"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          3f5ab2407cd8d4fa499b9bfc26b5c45c6873b4ca350925e201148df40b842e9f  Gersang_Hunt.exe
+          56c0f8f02c0c0d43c20c136f62389e300253d18b82a19a2a4d9f6e3c7c4b9b06  Gersang_Hunt_Setup.exe
+          7b30e30f0d7a42ea9b13a2cae7456b4edf2b4533bbadd5266419d7a068f1d51d  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.124 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.124" --notes "이어서 측정할 때 품목별 육의전 조회가와 시각을 복원합니다. 상재로 바꾼 뒤에도 육의전 참고가를 유지합니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
