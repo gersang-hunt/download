@@ -1,0 +1,30 @@
+name: Windows release 0.131
+on:
+  push:
+    branches: ["codex/stage-v0131"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.130"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          223be304ebcfa13bc6eab56f3f136d0671fa8a99441b7b4a2474ea3b37a8b0dc  Gersang_Hunt.exe
+          908cfa49546618be84a195c3acdb1af31a14896705283c5c5e1edb99ce5577bb  Gersang_Hunt_Setup.exe
+          870561f4d58507f9d858dd0249bf488b0270ced0172ae2690bea83391d3f483c  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.131 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.131" --notes "몬스터 카드에서 이름이 잘리는 문제를 줄였습니다. 시세 재조회 대기 중에는 기존 단가를 유지하고 기록을 열 때 품목별 조회 시각을 우선합니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
