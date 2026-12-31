@@ -1,0 +1,30 @@
+name: Windows release 0.130
+on:
+  push:
+    branches: ["codex/stage-v0130"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.129"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          b053daa078c6d92ed7e1f4b0de9167d4d426787b5272afae88547a3be9c10e3f  Gersang_Hunt.exe
+          f498086cdae1bc9597760407325d5bbe87b4eccf0914d48f4c38e2e5e5d3c7c8  Gersang_Hunt_Setup.exe
+          bcb8a96d4afc9b325aced8da1518393127d43e33c562a86df5576827a55e9e94  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.130 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.130" --notes "사냥터 가격표의 항목 순서나 숫자 표기가 바뀌어도 시세를 읽도록 개선했습니다. 다른 서버·편성의 가격과 불확실한 응답은 저장하지 않습니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
