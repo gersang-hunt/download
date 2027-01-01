@@ -1,0 +1,30 @@
+name: Windows release 0.133
+on:
+  push:
+    branches: ["codex/stage-v0133"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.132"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          bc3900d4ad673d8b6fb1fe678e2d89430d9091a49c4616e02ddb223265842c4d  Gersang_Hunt.exe
+          af683b5228f7bafdb78411c3ec0a220ed54b778031748a8394ec18d36e653786  Gersang_Hunt_Setup.exe
+          052cb4348452cf4703234afc25297e0745e5744dd31818051b7812ccabffac18  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.133 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.133" --notes "구지모 강령사와 사령사의 가면 파편에 공통 상재 참고가를 적용합니다. 직접 지정한 가격은 유지됩니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
