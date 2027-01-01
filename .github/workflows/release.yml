@@ -1,0 +1,30 @@
+name: Windows release 0.132
+on:
+  push:
+    branches: ["codex/stage-v0132"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'gersang-hunt/download'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify approved files and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo=gersang-hunt/download
+          test "$(gh api repos/$repo/commits/main --jq .sha)" = "af7c3cdbf177a9747b59165ab2d4b6e1861b1117"
+          test "$(gh api repos/$repo/releases/latest --jq .tag_name)" = "v0.131"
+          for file in Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt; do
+            curl --fail --silent --show-error --retry 3 --location "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/$file" -o "$file"
+          done
+          cat > SHA256SUMS.txt <<'END'
+          fe458d5e6498996ffbc134cfebbc93177a9a1c6c62f34122422c85d4237b139b  Gersang_Hunt.exe
+          8800cd8c2b888ad5737a210c52a0fb331ac12c6672c9aff826ef7e668273176d  Gersang_Hunt_Setup.exe
+          5096f93a3d04004ee2bba229b7ee4a52f8bf3e1b4aaae790ee88c6d25e1070bb  hunt-update.txt
+          END
+          sha256sum -c SHA256SUMS.txt
+          gh release create v0.132 --repo "$repo" --target af7c3cdbf177a9747b59165ab2d4b6e1861b1117 --latest --title "거상 사냥 수첩 v0.132" --notes "획득 목록에서 최근 6시간 안에 조회한 품목, 이전 시세, 상재, 직접 지정, 미확인 및 수익 제외 품목 수를 확인할 수 있습니다. 업데이트 전 데이터 검사도 강화했습니다." Gersang_Hunt.exe Gersang_Hunt_Setup.exe hunt-update.txt SHA256SUMS.txt
